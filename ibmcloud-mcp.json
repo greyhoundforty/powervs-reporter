@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "ibmcloud": {
+      "command": "/usr/local/bin/ibmcloud",
+      "args": [
+        "--mcp-transport", "stdio"
+      ]
+    }
+  }
+}

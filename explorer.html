@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PowerVS Availability Explorer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "IBM Plex Sans", Arial, sans-serif;
+      background: #f4f4f4;
+      color: #161616;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #0f62fe;
+      color: #fff;
+      padding: 20px 32px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 600; }
+    .header .subtitle { font-size: 0.875rem; opacity: 0.85; }
+    .generated-at { margin-left: auto; font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
+
+    /* ── Filters ── */
+    .filters {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 6px; }
+    .filter-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #525252;
+    }
+    .filter-group input[type="text"],
+    .filter-group select {
+      border: 1px solid #8d8d8d;
+      border-radius: 2px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      min-width: 180px;
+      background: #fff;
+      color: #161616;
+    }
+    .filter-group input[type="text"]:focus,
+    .filter-group select:focus {
+      outline: 2px solid #0f62fe;
+      outline-offset: -2px;
+      border-color: transparent;
+    }
+
+    .cap-checkboxes { display: flex; flex-direction: column; gap: 5px; }
+    .cap-checkboxes label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #161616;
+      cursor: pointer;
+    }
+    .cap-checkboxes input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: #0f62fe;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      align-self: flex-end;
+      background: none;
+      border: 1px solid #0f62fe;
+      color: #0f62fe;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .reset-btn:hover { background: #edf5ff; }
+
+    /* ── Results bar ── */
+    .results-bar {
+      padding: 12px 32px;
+      font-size: 0.875rem;
+      color: #525252;
+      background: #f4f4f4;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .results-bar strong { color: #161616; }
+
+    /* ── Table ── */
+    .table-wrap {
+      padding: 24px 32px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      min-width: 900px;
+    }
+    thead tr { background: #e0e0e0; }
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #525252;
+      white-space: nowrap;
+      border-bottom: 2px solid #c6c6c6;
+    }
+    tbody tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #edf5ff; }
+    td { padding: 12px 16px; font-size: 0.875rem; vertical-align: middle; }
+
+    .region-name { font-weight: 600; color: #0f62fe; }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-active { background: #defbe6; color: #044317; }
+    .status-other  { background: #fff1f1; color: #750e13; }
+
+    .icon-yes { color: #24a148; font-size: 1rem; }
+    .icon-no  { color: #da1e28; font-size: 1rem; }
+
+    .tag {
+      display: inline-block;
+      background: #e0e0e0;
+      color: #161616;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 0.75rem;
+      font-family: "IBM Plex Mono", monospace;
+      margin: 2px 2px 2px 0;
+    }
+    .tag-highlight {
+      background: #0f62fe;
+      color: #fff;
+    }
+
+    /* ── Empty / loading states ── */
+    .state-msg {
+      text-align: center;
+      padding: 60px 32px;
+      color: #525252;
+      font-size: 1rem;
+    }
+    .state-msg .spinner {
+      display: inline-block;
+      width: 32px; height: 32px;
+      border: 3px solid #e0e0e0;
+      border-top-color: #0f62fe;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 20px 32px;
+      font-size: 0.75rem;
+      color: #6f6f6f;
+      border-top: 1px solid #e0e0e0;
+      background: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .header, .filters, .results-bar, .table-wrap, .footer { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>⚡ PowerVS Availability Explorer</h1>
+    <div class="subtitle">Filter datacenters by region, machine type, or capability</div>
+  </div>
+  <div class="generated-at" id="generatedAt"></div>
+</div>
+
+<div class="filters" id="filters" style="display:none">
+  <div class="filter-group">
+    <label for="regionSearch">Region</label>
+    <input type="text" id="regionSearch" placeholder="e.g. us-south, eu-de…">
+  </div>
+
+  <div class="filter-group">
+    <label for="machineSelect">Machine Type</label>
+    <select id="machineSelect">
+      <option value="">All machine types</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label>Capabilities (must have all selected)</label>
+    <div class="cap-checkboxes">
+      <label><input type="checkbox" data-cap="cloud_connections"> Cloud Connections</label>
+      <label><input type="checkbox" data-cap="dedicated_hosts"> Dedicated Hosts</label>
+      <label><input type="checkbox" data-cap="disaster_recovery"> Disaster Recovery</label>
+      <label><input type="checkbox" data-cap="network_security_groups"> Network Security Groups</label>
+      <label><input type="checkbox" data-cap="vpmem"> vPMEM</label>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn">Reset Filters</button>
+</div>
+
+<div class="results-bar" id="resultsBar" style="display:none">
+  Showing <strong id="matchCount">—</strong> of <strong id="totalCount">—</strong> datacenters
+</div>
+
+<div class="table-wrap" id="tableWrap">
+  <div class="state-msg" id="stateMsg">
+    <div class="spinner"></div><br>Loading PowerVS data…
+  </div>
+</div>
+
+<div class="footer" id="footer" style="display:none">
+  Data sourced from IBM Cloud PowerVS API · Updated daily via IBM Cloud Code Engine ·
+  <a href="datacenter-report.html" style="color:#0f62fe">Full static report</a> ·
+  <a href="powervs-data.json" style="color:#0f62fe">Raw JSON</a>
+</div>
+
+<script>
+  let allData = [];
+  let allMachineTypes = [];
+
+  const CAP_LABELS = {
+    cloud_connections:      "Cloud Connections",
+    dedicated_hosts:        "Dedicated Hosts",
+    disaster_recovery:      "Disaster Recovery",
+    network_security_groups:"Network Security Groups",
+    vpmem:                  "vPMEM",
+  };
+
+  // ── Fetch data ──────────────────────────────────────────────────────────────
+  fetch("powervs-data.json")
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then(data => {
+      allData = data.datacenters;
+      allMachineTypes = data.all_machine_types;
+
+      // Generated-at badge
+      const d = new Date(data.generated_at);
+      document.getElementById("generatedAt").textContent =
+        "Updated " + d.toUTCString();
+
+      // Populate machine type select
+      const sel = document.getElementById("machineSelect");
+      allMachineTypes.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m; opt.textContent = m;
+        sel.appendChild(opt);
+      });
+
+      // Show UI
+      document.getElementById("filters").style.display = "";
+      document.getElementById("resultsBar").style.display = "";
+      document.getElementById("footer").style.display = "";
+      document.getElementById("stateMsg").style.display = "none";
+
+      document.getElementById("totalCount").textContent = allData.length;
+
+      renderTable(allData, "");
+      attachListeners();
+    })
+    .catch(err => {
+      document.getElementById("stateMsg").innerHTML =
+        `<p>⚠️ Failed to load data: <code>${err.message}</code></p>` +
+        `<p style="margin-top:8px;font-size:0.8rem">Make sure <strong>powervs-data.json</strong> exists in the same directory.</p>`;
+    });
+
+  // ── Filter logic ────────────────────────────────────────────────────────────
+  function getFilters() {
+    const region  = document.getElementById("regionSearch").value.trim().toLowerCase();
+    const machine = document.getElementById("machineSelect").value;
+    const caps    = [...document.querySelectorAll("[data-cap]:checked")]
+                      .map(el => el.dataset.cap);
+    return { region, machine, caps };
+  }
+
+  function applyFilters() {
+    const { region, machine, caps } = getFilters();
+
+    const filtered = allData.filter(dc => {
+      if (region && !dc.region.toLowerCase().includes(region)) return false;
+
+      if (machine) {
+        const all = [...dc.systems.general, ...dc.systems.dedicated];
+        if (!all.includes(machine)) return false;
+      }
+
+      for (const cap of caps) {
+        if (!dc.capabilities[cap]) return false;
+      }
+
+      return true;
+    });
+
+    document.getElementById("matchCount").textContent = filtered.length;
+    renderTable(filtered, machine);
+  }
+
+  function attachListeners() {
+    document.getElementById("regionSearch").addEventListener("input", applyFilters);
+    document.getElementById("machineSelect").addEventListener("change", applyFilters);
+    document.querySelectorAll("[data-cap]").forEach(el =>
+      el.addEventListener("change", applyFilters)
+    );
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("regionSearch").value = "";
+      document.getElementById("machineSelect").value = "";
+      document.querySelectorAll("[data-cap]").forEach(el => el.checked = false);
+      applyFilters();
+    });
+
+    // Trigger initial count
+    applyFilters();
+  }
+
+  // ── Render table ─────────────────────────────────────────────────────────────
+  function renderTable(rows, highlightMachine) {
+    const wrap = document.getElementById("tableWrap");
+
+    if (rows.length === 0) {
+      wrap.innerHTML = '<div class="state-msg">No datacenters match the selected filters.</div>';
+      return;
+    }
+
+    const capKeys = Object.keys(CAP_LABELS);
+
+    let html = `
+      <table>
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>Status</th>
+            ${capKeys.map(k => `<th>${CAP_LABELS[k]}</th>`).join("")}
+            <th>General Systems</th>
+            <th>Dedicated Systems</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    for (const dc of rows) {
+      const statusClass = dc.status === "active" ? "status-active" : "status-other";
+      const capCells = capKeys.map(k =>
+        `<td>${dc.capabilities[k]
+          ? '<span class="icon-yes" title="Available">✓</span>'
+          : '<span class="icon-no"  title="Not available">✗</span>'
+        }</td>`
+      ).join("");
+
+      const renderSystems = (list) => list.length
+        ? list.map(s => `<span class="tag${s === highlightMachine ? " tag-highlight" : ""}">${s}</span>`).join("")
+        : '<span style="color:#8d8d8d">—</span>';
+
+      html += `
+        <tr>
+          <td><span class="region-name">${dc.region}</span></td>
+          <td><span class="status-badge ${statusClass}">${dc.status}</span></td>
+          ${capCells}
+          <td>${renderSystems(dc.systems.general)}</td>
+          <td>${renderSystems(dc.systems.dedicated)}</td>
+        </tr>
+      `;
+    }
+
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+  }
+</script>
+</body>
+</html>

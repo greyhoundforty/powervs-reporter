@@ -1,0 +1,58 @@
+apiVersion: codeengine.cloud.ibm.com/v1beta1
+kind: JobDefinition
+metadata:
+  name: powervs-datacenter-reporter
+  namespace: # Your Code Engine project namespace
+spec:
+  arraySpec: "1"
+  maxExecutionTime: 1800  # 30 minutes timeout
+  retryLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: reporter
+        # Replace with your container registry URL after building
+        image: us.icr.io/YOUR_NAMESPACE/powervs-reporter:latest
+        
+        # Environment variables
+        env:
+        - name: COS_BUCKET
+          value: "powervs-reports"
+        - name: COS_OBJECT_NAME
+          value: "datacenter-report.md"
+        - name: IBMCLOUD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ibm-cloud-credentials
+              key: api-key
+        - name: IBM_LOGS_INSTANCE_ID
+          valueFrom:
+            secretKeyRef:
+              name: ibm-cloud-credentials
+              key: logs-instance-id
+        - name: IBM_LOGS_REGION
+          value: "us-south"
+        
+        # Resource limits
+        resources:
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+          requests:
+            cpu: "0.25"  
+            memory: "512Mi"
+            
+        # Command override if needed
+        # command: ["python3"]
+        # args: ["/app/powervs_reporter.py"]
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ibm-cloud-credentials
+  namespace: # Your Code Engine project namespace
+type: Opaque
+stringData:
+  api-key: "YOUR_IBM_CLOUD_API_KEY_HERE"

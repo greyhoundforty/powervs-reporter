@@ -1,0 +1,16 @@
+# Environment
+.env
+
+# Generated report artifacts
+powervs-data.json
+datacenter-report.md
+datacenter-report.html
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / tool state
+.claude/
+.crush/

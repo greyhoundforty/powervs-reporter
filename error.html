@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Error - IBM Cloud Reports</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { text-align: left; padding: 12px; border: 1px solid #ddd; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        h1 { color: #333; border-bottom: 2px solid #333; }
+        h2 { color: #555; border-bottom: 1px solid #555; }
+        h3 { color: #777; }
+        code { background-color: #f4f4f4; padding: 2px 4px; border-radius: 3px; }
+        .timestamp { color: #666; font-style: italic; }
+        .error-section {
+            background-color: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 4em;
+            font-weight: bold;
+            color: #e53e3e;
+            margin: 0;
+        }
+        .error-message {
+            font-size: 1.2em;
+            color: #333;
+            margin: 10px 0 20px 0;
+        }
+        .back-link { 
+            display: inline-block; 
+            background-color: #0f62fe; 
+            color: white; 
+            padding: 12px 20px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            margin: 10px;
+            transition: background-color 0.2s;
+        }
+        .back-link:hover { background-color: #0353e9; }
+        .help-section {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚨 Error - Page Not Found</h1>
+    
+    <div class="error-section">
+        <p class="error-code">404</p>
+        <p class="error-message">The requested page or report could not be found.</p>
+        
+        <a href="/" class="back-link">🏠 Return Home</a>
+        <a href="datacenter-report.html" class="back-link">📊 View Reports</a>
+    </div>
+
+    <div class="help-section">
+        <h2>📋 Available Resources</h2>
+        <p>Try these links instead:</p>
+        
+        <table>
+            <tr>
+                <th>Resource</th>
+                <th>Description</th>
+                <th>Format</th>
+            </tr>
+            <tr>
+                <td><strong><a href="/">Home Page</a></strong></td>
+                <td>Main landing page with all available reports</td>
+                <td>HTML</td>
+            </tr>
+            <tr>
+                <td><strong><a href="datacenter-report.html">PowerVS Report</a></strong></td>
+                <td>Complete PowerVS datacenter analysis</td>
+                <td>HTML</td>
+            </tr>
+            <tr>
+                <td><strong><a href="datacenter-report.md">PowerVS Report (Raw)</a></strong></td>
+                <td>Markdown version for developers/API consumption</td>
+                <td>Markdown</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="help-section">
+        <h2>🔍 Common Issues</h2>
+        <h3>If you're looking for:</h3>
+        <ul>
+            <li><strong>Latest PowerVS data</strong> → Reports are updated daily at 6 AM UTC</li>
+            <li><strong>Raw API data</strong> → Use the <code>datacenter-report.md</code> Markdown version</li>
+            <li><strong>Historical reports</strong> → Only current reports are maintained (daily updates)</li>
+            <li><strong>Other cloud services</strong> → Additional reports coming soon</li>
+        </ul>
+
+        <h3>Technical Details:</h3>
+        <ul>
+            <li><strong>Source:</strong> IBM Cloud PowerVS API via CLI</li>
+            <li><strong>Processing:</strong> Python 3.11 in Code Engine container</li>
+            <li><strong>Storage:</strong> IBM Cloud Object Storage (COS) static website</li>
+            <li><strong>Schedule:</strong> Daily automated updates</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <hr>
+        <p><strong>IBM Cloud Static Reports Site - Error Page</strong></p>
+        <p>🔗 Return to <a href="/">main site</a> or view <a href="datacenter-report.html">PowerVS report</a></p>
+        <p>📧 <strong>Generated:</strong> <span id="currentDate"></span></p>
+        <p>🌐 <strong>Region:</strong> us-south | <strong>Bucket:</strong> powervs-reports</p>
+    </div>
+
+    <script>
+        // Display current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long', 
+            day: 'numeric',
+            timeZone: 'UTC'
+        }) + ' UTC';
+    </script>
+</body>
+</html>

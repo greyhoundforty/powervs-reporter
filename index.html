@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IBM Cloud Reports - Static Site</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { text-align: left; padding: 12px; border: 1px solid #ddd; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        h1 { color: #333; border-bottom: 2px solid #333; }
+        h2 { color: #555; border-bottom: 1px solid #555; }
+        h3 { color: #777; }
+        code { background-color: #f4f4f4; padding: 2px 4px; border-radius: 3px; }
+        .timestamp { color: #666; font-style: italic; }
+        .report-link { 
+            display: inline-block; 
+            background-color: #0f62fe; 
+            color: white; 
+            padding: 12px 20px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            margin: 10px 10px 10px 0;
+            transition: background-color 0.2s;
+        }
+        .report-link:hover { background-color: #0353e9; }
+        .report-section {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>IBM Cloud Reports & Analysis</h1>
+    
+    <p><em class="timestamp">Static site for automated IBM Cloud infrastructure reports and analysis</em></p>
+
+    <div class="report-section">
+        <h2>🔋 PowerVS Datacenter Reports</h2>
+        <p>Comprehensive analysis of IBM Cloud PowerVS datacenter locations, capabilities, and system availability.</p>
+        
+        <a href="datacenter-report.html" class="report-link">📊 View HTML Report</a>
+        <a href="datacenter-report.md" class="report-link">📝 Download Markdown</a>
+        
+        <h3>Report Features:</h3>
+        <ul>
+            <li><strong>25+ Datacenters</strong> - Complete global coverage</li>
+            <li><strong>System Availability</strong> - s1122, e1080, e1050 premium systems</li>
+            <li><strong>Capability Analysis</strong> - Cloud connections, dedicated hosts, disaster recovery</li>
+            <li><strong>Geographic Distribution</strong> - North America, Europe, Asia-Pacific breakdown</li>
+            <li><strong>Best Recommendations</strong> - Top datacenters ranked by capabilities</li>
+        </ul>
+        
+        <p><em>🕒 Updated daily at 6 AM UTC via automated IBM Cloud Code Engine job</em></p>
+    </div>
+
+    <div class="report-section">
+        <h2>🚀 Future Reports</h2>
+        <p>Additional reports and analysis tools will be added here:</p>
+        <ul>
+            <li>VPC Infrastructure Summary</li>
+            <li>Kubernetes Service Analysis</li>
+            <li>Cloud Object Storage Usage</li>
+            <li>Cost Analysis & Billing Reports</li>
+        </ul>
+    </div>
+
+    <div class="report-section">
+        <h2>📋 Technical Details</h2>
+        <table>
+            <tr>
+                <th>Component</th>
+                <th>Technology</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>Data Source</strong></td>
+                <td>IBM Cloud CLI</td>
+                <td>PowerVS API via <code>ibmcloud pi datacenter list --json</code></td>
+            </tr>
+            <tr>
+                <td><strong>Processing</strong></td>
+                <td>Python 3.11</td>
+                <td>Automated analysis and HTML/Markdown generation</td>
+            </tr>
+            <tr>
+                <td><strong>Scheduling</strong></td>
+                <td>Code Engine Cron</td>
+                <td>Daily execution at 6 AM UTC</td>
+            </tr>
+            <tr>
+                <td><strong>Storage</strong></td>
+                <td>Cloud Object Storage</td>
+                <td>Static website hosting with CORS configuration</td>
+            </tr>
+            <tr>
+                <td><strong>Container</strong></td>
+                <td>Docker + ICR</td>
+                <td>Linux AMD64 with IBM Cloud CLI + plugins</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        <hr>
+        <p><strong>IBM Cloud Static Reports Site</strong></p>
+        <p>🔗 <strong>Source:</strong> Automated pipeline using IBM Cloud Code Engine, Cloud Object Storage, and Container Registry</p>
+        <p>📧 <strong>Generated:</strong> <span id="currentDate"></span></p>
+        <p>🌐 <strong>Region:</strong> us-south | <strong>Bucket:</strong> powervs-reports</p>
+    </div>
+
+    <script>
+        // Display current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC'
+        }) + ' UTC';
+    </script>
+</body>
+</html>
